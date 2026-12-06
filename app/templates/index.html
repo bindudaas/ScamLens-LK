@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ScamLens LK | Think Before You Click</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="brand">
+            <img
+                src="{{ url_for('static', filename='images/scamlens-logo.png') }}"
+                alt="ScamLens LK Logo"
+                class="brand-logo"
+            >
+
+            <div class="brand-text">
+                <h1>ScamLens <span>LK</span></h1>
+                <p>Think Before You Click.</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+<main class="container">
+
+    <section class="intro">
+        <h2>Digital Scam Detection</h2>
+
+        <p>
+            Analyse suspicious messages and URLs using
+            explainable detection techniques designed
+            with Sri Lankan digital scam patterns in mind.
+        </p>
+    </section>
+
+
+    <section class="scanner panel">
+
+        <h2>Analyse Suspicious Content</h2>
+
+        <form method="POST">
+
+            <label for="message">
+                Suspicious Message
+            </label>
+
+            <textarea
+                id="message"
+                name="message"
+                rows="6"
+                maxlength="10000"
+                placeholder="Paste your suspicious SMS, email or message here..."
+                required>{{ message }}</textarea>
+
+
+            <label for="url">
+                Suspicious URL (Optional)
+            </label>
+
+            <input
+                type="text"
+                id="url"
+                name="url"
+                maxlength="2048"
+                placeholder="https://example.com/login"
+                value="{{ url }}">
+
+
+            <button type="submit">
+                Analyse Content
+            </button>
+
+        </form>
+
+        <p class="notice">
+            Analysis is performed locally using static detection rules.
+            Submitted URLs are not visited.
+        </p>
+
+    </section>
+
+
+    {% if error %}
+
+    <section class="error panel">
+        <h3>Input Error</h3>
+        <p>{{ error }}</p>
+    </section>
+
+    {% endif %}
+
+
+    {% if result %}
+
+    <section class="results">
+
+        <h2>Analysis Results</h2>
+
+
+        <!-- MESSAGE ANALYSIS -->
+
+        <div class="panel">
+
+            <h3>Message Risk Assessment</h3>
+
+            <div class="risk-card">
+
+                <span class="risk-number">
+                    {{ result.message_analysis.risk_score }}/100
+                </span>
+
+                <span class="risk-level
+                    risk-{{ result.message_analysis.risk_level|lower }}">
+
+                    {{ result.message_analysis.risk_level }}
+
+                </span>
+
+            </div>
+
+
+            <h4>Detected Indicators</h4>
+
+            {% if result.message_analysis.findings %}
+
+            {% for finding in result.message_analysis.findings %}
+
+            <div class="finding">
+
+                <strong>
+                    {{ finding.category.replace('_', ' ')|title }}
+                </strong>
+
+                <p>{{ finding.description }}</p>
+
+                <small>
+                    Matched:
+                    {{ finding.matched_terms|join(', ') }}
+                </small>
+
+                <small>
+                    Risk weight: {{ finding.weight }}
+                </small>
+
+            </div>
+
+            {% endfor %}
+
+            {% else %}
+
+            <p>No configured text indicators were detected.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- REGIONAL CONTEXT -->
+
+        <div class="panel">
+
+            <h3>Sri Lankan Regional Context</h3>
+
+            <h4>Language Context</h4>
+
+            {% if result.regional_context.language_context %}
+
+            <p>
+                {{ result.regional_context.language_context|join(', ') }}
+            </p>
+
+            {% else %}
+
+            <p>No supported Sinhala or Tamil script detected.</p>
+
+            {% endif %}
+
+
+            <h4>Currency References</h4>
+
+            {% if result.regional_context.currency_mentions %}
+
+            {% for currency in result.regional_context.currency_mentions %}
+
+            <div class="finding">
+
+                <strong>{{ currency.type }}</strong>
+
+                <p>{{ currency.text }}</p>
+
+            </div>
+
+            {% endfor %}
+
+            {% else %}
+
+            <p>No supported currency references detected.</p>
+
+            {% endif %}
+
+            <p class="notice">
+                Regional context is not evidence of fraudulent activity.
+            </p>
+
+        </div>
+
+
+        <!-- URL ANALYSIS -->
+
+        {% if result.url_analysis %}
+
+        <div class="panel">
+
+            <h3>URL Threat Assessment</h3>
+
+            <p class="url-address">
+                {{ result.url_analysis.url }}
+            </p>
+
+            <div class="risk-card">
+
+                <span class="risk-number">
+                    {{ result.url_analysis.risk_score }}/100
+                </span>
+
+                <span class="risk-level
+                    risk-{{ result.url_analysis.risk_level|lower }}">
+
+                    {{ result.url_analysis.risk_level }}
+
+                </span>
+
+            </div>
+
+
+            <h4>URL Indicators</h4>
+
+            {% if result.url_analysis.findings %}
+
+            {% for finding in result.url_analysis.findings %}
+
+            <div class="finding">
+
+                <strong>
+                    {{ finding.category.replace('_', ' ')|title }}
+                </strong>
+
+                <p>{{ finding.description }}</p>
+
+                <small>Evidence: {{ finding.evidence }}</small>
+
+            </div>
+
+            {% endfor %}
+
+            {% else %}
+
+            <p>No configured URL indicators were detected.</p>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+
+        <div class="disclaimer panel">
+
+            <strong>Important Research Disclaimer</strong>
+
+            <p>{{ result.disclaimer }}</p>
+
+            <p>
+                These heuristic scores are not calibrated
+                probabilities and do not establish whether
+                a website or message is safe.
+            </p>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+
+<footer>
+
+    <p>
+        ScamLens LK | Cybersecurity Research Prototype
+    </p>
+
+    <p>Think Before You Click.</p>
+
+</footer>
+
+</body>
+</html>

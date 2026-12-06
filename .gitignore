@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.log
+instance/
+
+# Experimental datasets and evaluation reports
+data/
+reports/
+
+# Local backup files
+*_backup.*
+
+# Python cache files
+__pycache__/
+*.py[cod]
+.pytest_cache/
