@@ -6,3 +6,4 @@ pytest
 matplotlib
 beautifulsoup4
 dnspython
+gunicorn
